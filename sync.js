@@ -13,8 +13,10 @@ window.syncStatus=()=>!C.rt?'Belum diaktifkan':err?err:last?'Aktif · terakhir '
 const refreshView=()=>{if(view=='setelan'&&!dg.open)render()};
 
 async function api(url,opt){
-  const r=await fetch(url,Object.assign({cache:'no-store'},opt));
-  const j=await r.json().catch(()=>null);
+  const ac=new AbortController(),limit=setTimeout(()=>ac.abort(),10000);
+  let r,j;
+  try{r=await fetch(url,Object.assign({cache:'no-store',signal:ac.signal},opt));j=await r.json().catch(()=>null);if(ac.signal.aborted)throw new Error('TIMEOUT')}
+  finally{clearTimeout(limit)}
   if(!r.ok){const e=new Error((j&&j.error&&(j.error.message||j.error))||('HTTP '+r.status));e.status=r.status;throw e}
   return j;
 }
@@ -49,18 +51,23 @@ function merge(remote){
   return{patch,next,changed};
 }
 
+const send=(url,body)=>api(url,{method:'PATCH',body,keepalive:body.length<20000});
+
 async function sync(){
   if(!C.rt)return;
   if(busy){again=true;return}
   busy=true;
   try{
     const run=C.rt&&C.uid,url=C.db+'/users/'+C.uid+'.json?auth='+encodeURIComponent(await token());
+    const out={},sent={};
+    for(const x of S.tx){const p='tx/'+keyOf(x),v=canon(x);if((C.base||{})[p]!==v){out[p]=JSON.parse(v);sent[p]=v}}
+    if(Object.keys(out).length){await send(url,JSON.stringify(out));if(C.uid!==run)return;C.base=Object.assign(C.base||{},sent);keep()}
     const remote=await api(url);
     if(!C.rt||C.uid!==run)return;
     const{patch,next,changed}=merge(remote);
     const body=JSON.stringify(patch);
     if(changed){save();if(view!='catat'&&!dg.open){const y=scrollY;render();scrollTo(0,y)}}
-    if(body!=='{}')await api(url,{method:'PATCH',body});
+    if(body!=='{}')await send(url,body);
     C.base=next;keep();err='';last=Date.now();
   }catch(e){
     err=!navigator.onLine?'Offline, menunggu internet':/TOKEN_EXPIRED|USER_|INVALID_REFRESH/.test(e.message)?'Perlu masuk ulang':e.status==401||e.status==403?'Ditolak: cek Rules database':'Gagal sinkron, akan dicoba lagi';
@@ -69,7 +76,7 @@ async function sync(){
     if(again){again=false;soon()}
   }
 }
-const soon=()=>{clearTimeout(tmr);tmr=setTimeout(sync,800)};
+const soon=()=>{clearTimeout(tmr);tmr=setTimeout(sync,0)};
 
 async function login(key,db,email,pass){
   const j=await api('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass,returnSecureToken:true})});
@@ -105,7 +112,8 @@ document.addEventListener('click',async e=>{
 
 addEventListener('faarid-save',()=>{if(C.rt)soon()});
 addEventListener('online',soon);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon()});
-setInterval(()=>{if(!document.hidden)sync()},15000);
+document.addEventListener('visibilitychange',soon);
+addEventListener('focus',soon);addEventListener('pageshow',soon);addEventListener('pagehide',sync);
+setInterval(()=>{if(!document.hidden)sync()},5000);
 soon();
 })();
