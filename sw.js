@@ -1,4 +1,4 @@
-const V='faarid-v28',FONT='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Pacifico&family=Unbounded:wght@800&family=Poppins:wght@400&display=swap',CORE=['./','index.html','sync.js','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png','logo-struk.webp','cover-art.webp','splash.webp','mi1.webp','mi2.webp','mi3.webp','mi4.webp','mi5.webp'];
+const V='faarid-v29',FONT='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Pacifico&family=Unbounded:wght@800&family=Poppins:wght@400&display=swap',CORE=['./','index.html','sync.js','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png','logo-struk.webp','cover-art.webp','splash.webp','mi1.webp','mi2.webp','mi3.webp','mi4.webp','mi5.webp'];
 const M=(r)=>caches.match(r,{ignoreVary:true,ignoreSearch:true});
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(async c=>{
   await c.addAll(CORE);

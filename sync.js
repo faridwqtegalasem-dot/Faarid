@@ -31,8 +31,16 @@ async function token(){
 function merge(remote){
   const rtx=(remote&&remote.tx)||{},rko=(remote&&remote.ko)||{},base=C.base||{},next={},patch={};
   let changed=false;
+  /* catatan yang sudah digabung: hapus di semua HP */
+  const rdel=(remote&&remote.del)||{};
+  for(const k in rdel)if(!S.del[k]){S.del[k]=1;changed=true}
+  const before=S.tx.length;
+  S.tx=S.tx.filter(x=>!S.del[keyOf(x)]);
+  const removed=S.tx.length<before;if(removed)changed=true;
+  for(const k in S.del){if(rtx[k])patch['tx/'+k]=null;if(!rdel[k])patch['del/'+k]=true;next['del/'+k]='1'}
   const local=new Map(S.tx.map(x=>[keyOf(x),x]));
   for(const k of new Set([...local.keys(),...Object.keys(rtx)])){
+    if(S.del[k])continue;
     const l=local.get(k),r=rtx[k],p='tx/'+k,ls=l&&canon(l),rs=r&&canon(r);
     if(l&&r){
       if(ls===rs)next[p]=ls;
@@ -48,7 +56,7 @@ function merge(remote){
     else if(b===undefined?l!==0:String(l)!==b){patch[p]=l;next[p]=String(l)}
     else if(has){S.ko[m]=r;next[p]=String(r);changed=true}
   }
-  return{patch,next,changed};
+  return{patch,next,changed,removed};
 }
 
 const send=(url,body)=>api(url,{method:'PATCH',body,keepalive:body.length<20000});
@@ -61,10 +69,12 @@ async function sync(){
     const run=C.rt&&C.uid,url=C.db+'/users/'+C.uid+'.json?auth='+encodeURIComponent(await token());
     const out={},sent={};
     for(const x of S.tx){const p='tx/'+keyOf(x),v=canon(x);if((C.base||{})[p]!==v){out[p]=JSON.parse(v);sent[p]=v}}
+    for(const k in S.del){const p='del/'+k;if((C.base||{})[p]!=='1'){out[p]=true;out['tx/'+k]=null;sent[p]='1'}}
     if(Object.keys(out).length){await send(url,JSON.stringify(out));if(C.uid!==run)return;C.base=Object.assign(C.base||{},sent);keep()}
     const remote=await api(url);
     if(!C.rt||C.uid!==run)return;
-    const{patch,next,changed}=merge(remote);
+    const{patch,next,changed,removed}=merge(remote);
+    if(removed&&dg.open&&dg.className=='rc')dg.close();
     const body=JSON.stringify(patch);
     if(changed){save();if(view!='catat'&&!dg.open){const y=scrollY;render();scrollTo(0,y)}}
     if(body!=='{}')await send(url,body);

@@ -156,6 +156,12 @@ dialog img{-webkit-touch-callout:default}
 .ni .na{font-weight:500;white-space:nowrap;font-size:14px}.ni .na sup{font-size:8px;margin-left:1px}
 .chs{display:flex;gap:8px;margin:8px 0 2px;flex-wrap:nowrap}.chs button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}.chs .on{background:var(--pri);border-color:var(--pri);color:#fff}
 body.np{background:var(--card)}.np .hd,.np nav{display:none}.np main{margin-top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 40px}
+.lr{display:flex;align-items:center;gap:4px;position:relative}.lr>.it{flex:1;min-width:0}.lr .it b{overflow-wrap:anywhere}
+.dt{background:none;border:0;color:inherit;font-size:22px;font-weight:800;width:30px;height:44px;cursor:pointer;opacity:.65;flex:none}
+.pm{position:absolute;right:26px;top:50%;transform:translateY(-50%);z-index:3;background:var(--card);color:var(--ink);border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:12px 26px;font:inherit;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer}
+.ck{width:24px;height:24px;border-radius:7px;border:2px solid #8aa;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}.lr.on .ck{background:#1E6FE8;border-color:#1E6FE8}.lr[data-a]{cursor:pointer;gap:12px}
+.sb{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -6px 20px rgba(0,0,0,.14);max-width:600px;margin:0 auto}.sb .bt{margin:0}
+body.sel nav{display:none}body.sel main{padding-bottom:120px}
 </style></head><body><script>(function(){['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false})})();</script>
 <div id="sp" aria-hidden="true"></div>
 <div id="lk">
@@ -181,7 +187,7 @@ const CATS=['Umum','Makan','Transport','Belanja','Tagihan','Hiburan','Lainnya'];
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 let S={tx:[],ko:{},lang:'id',theme:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem('riidz2')||'{}'))}catch(e){}
-S.hide=true;if(!Array.isArray(S.tx))S.tx=[];{const u=new Set();S.tx=S.tx.filter(x=>x&&typeof x=='object');S.tx.forEach((x,i)=>{let n=Number(x.id);if(!isFinite(n)||u.has(n))n=Date.now()+i+Math.random();x.id=n;u.add(n);x.a=Number(x.a)||0;x.t=x.t=='in'?'in':'out';x.c=x.c||'Umum';x.n=x.n==null?'':String(x.n);x.d=String(x.d||today()).slice(0,10)})}
+S.hide=true;if(!Array.isArray(S.tx))S.tx=[];if(!S.del||typeof S.del!='object')S.del={};{const u=new Set();S.tx=S.tx.filter(x=>x&&typeof x=='object');S.tx.forEach((x,i)=>{let n=Number(x.id);if(!isFinite(n)||u.has(n))n=Date.now()+i+Math.random();x.id=n;u.add(n);x.a=Number(x.a)||0;x.t=x.t=='in'?'in':'out';x.c=x.c||'Umum';x.n=x.n==null?'':String(x.n);x.d=String(x.d||today()).slice(0,10)})}
 const save=()=>{try{localStorage.setItem('riidz2',JSON.stringify(S))}catch(e){}dispatchEvent(new Event('faarid-save'))};
 const t=k=>T[S.lang][k]||k,loc=()=>S.lang=='id'?'id-ID':'en-US';
 const dark=()=>S.theme?S.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;
@@ -247,8 +253,26 @@ return`<div class="c"><div class="ph"><button class="ib" style="width:38px;heigh
 <div class="bt"><button class="b1" data-a="cancel">${t('batal')}</button><button class="b2" data-a="sv">${t('simpan')}</button></div></div>`}
 function lap(){const m=calc();
 const r=(l,v,c,bg)=>`<div class="rw" style="background:${bg}"><span>${l}</span><b class="${c}">${rp(v)}</b></div>`;
-return mon()+`<div class="c"><h3 style="margin-bottom:12px">${t('ring')}</h3>${r(t('ka'),m.ka,'t-pri','rgba(30,111,232,.08)')}${r(t('tm'),m.mi,'t-in','rgba(18,160,92,.09)')}${r(t('tk'),m.mo,'t-out','rgba(229,56,79,.09)')}${r(t('sa'),m.sa,'t-sal','rgba(242,164,19,.12)')}</div>
-<div class="c"><h3 style="margin-bottom:6px">${t('semua')}</h3>${m.l.map(x=>item(x)).join('')||`<div class="em">${t('kosong')}</div>`}</div>`}
+return (sel?'':mon())+`<div class="c"><h3 style="margin-bottom:12px">${t('ring')}</h3>${r(t('ka'),m.ka,'t-pri','rgba(30,111,232,.08)')}${r(t('tm'),m.mi,'t-in','rgba(18,160,92,.09)')}${r(t('tk'),m.mo,'t-out','rgba(229,56,79,.09)')}${r(t('sa'),m.sa,'t-sal','rgba(242,164,19,.12)')}</div>
+<div class="c"><h3 style="margin-bottom:6px">${t('semua')}</h3>${m.l.map(lrow).join('')||`<div class="em">${t('kosong')}</div>`}</div>${sel?selBar():''}`}
+Object.assign(T.id,{pil:'Pilih',jsn:'Jadikan Satu Nota',dipilih:'dipilih',min2:'Centang minimal 2 transaksi',beda:'Pengeluaran dan pemasukan tidak bisa digabung.',gab:'Gabungkan',gabn:'transaksi?',gabw:'Gabungan memakai tanggal paling akhir dan tidak bisa dipisah lagi.',gok:'Sudah jadi satu nota',opsi:'Opsi'});
+Object.assign(T.en,{pil:'Select',jsn:'Make One Receipt',dipilih:'selected',min2:'Select at least 2 transactions',beda:'Expenses and income cannot be merged.',gab:'Merge',gabn:'transactions?',gabw:'The merged entry uses the latest date and cannot be split again.',gok:'Merged into one receipt',opsi:'Options'});
+let sel=null,menuId=null;
+function lrow(x){const h=item(x);
+if(sel){const on=sel.has(x.id);return`<div class="lr ${on?'on':''}" data-a="pick" data-v="${x.id}" role="checkbox" aria-checked="${on}"><span class="ck">${on?ic('chk',16):''}</span>${h.replace(/ data-a="rc" data-v="[^"]*" style="cursor:pointer"/,'')}</div>`}
+return`<div class="lr">${h}<button class="dt" data-a="dots" data-v="${x.id}" aria-label="${t('opsi')}">⋮</button>${menuId===x.id?`<button class="pm" data-a="selon" data-v="${x.id}">${t('pil')}</button>`:''}</div>`}
+const picked=()=>sel?[...sel].map(id=>S.tx.find(x=>x.id===id)).filter(Boolean):[];
+const newest=L=>[...L].sort((a,b)=>a.d.localeCompare(b.d)||String(a.h||'').localeCompare(String(b.h||''))||a.id-b.id).pop();
+const selBar=()=>`<div class="sb"><p class="sm" style="margin:0 0 8px;text-align:center">${picked().length} ${t('dipilih')}</p><div class="bt"><button class="b1" data-a="selx">${t('batal')}</button><button class="b2" data-a="gab">${t('jsn')}</button></div></div>`;
+function canMerge(){const L=picked();if(L.length<2){toast(t('min2'));return null}
+if(new Set(L.map(x=>x.t)).size>1){dlg(`<p style="margin:0 0 16px;font-weight:700">${t('beda')}</p><div class="bt s"><button class="b2" data-a="cl">${t('tutup')}</button></div>`);return null}
+return L}
+function askMerge(){const L=canMerge();if(!L)return;const last=newest(L);
+dlg(`<h3>${t('gab')} ${L.length} ${t('gabn')}</h3><p style="margin:0 0 6px;font-weight:700">${rp(L.reduce((a,x)=>a+x.a,0))} · ${fd(last.d,{day:'numeric',month:'long',year:'numeric'})}</p><p class="sm" style="margin:0 0 16px">${t('gabw')}</p><div class="bt"><button class="b1" data-a="cl">${t('batal')}</button><button class="b2" data-a="gok">${t('gab')}</button></div>`)}
+function doMerge(){const L=canMerge();if(!L){return}const last=newest(L),it=L.flatMap(items),loc=last.loc||L.map(x=>x.loc).find(Boolean)||'';
+const nx={id:Date.now(),t:last.t,d:last.d,c:last.c,a:L.reduce((a,x)=>a+x.a,0),n:L.map(x=>x.n).filter(Boolean).join(', '),h:last.h||'',it:it.map(i=>({a:i.a,n:i.n}))};if(loc)nx.loc=loc;
+for(const x of L)S.del[String(x.id).replace(/\./g,'_')]=1;
+S.tx=S.tx.filter(x=>!L.includes(x));S.tx.push(nx);save();sel=null;dg.close();render();toast(t('gok'));recap(String(S.tx.indexOf(nx)))}
 function set(){const fl=(a,b)=>`<span class="fl" style="background:linear-gradient(${a} 50%,${b} 50%)"></span>`,L=dark();
 const row=(a,i,h,s,r)=>`<button class="st" data-a="${a}"><div class="ico">${ic(i,20)}</div><div><b>${h}</b><span class="sm">${s}</span></div>${r||''}<span class="sm">${ic('chev',18)}</span></button>`;
 return`<div class="ph" style="margin:6px 4px 18px"><div style="flex:1"><h2 style="font-size:30px">${t('peng')}</h2><p>${t('pengs')}</p></div><svg width="60" height="60" viewBox="0 0 84 84" aria-hidden="true"><rect x="8" y="8" width="64" height="64" rx="18" fill="#DCEBFF" transform="rotate(8 40 40)"/><circle cx="40" cy="40" r="15" fill="none" stroke="#1E6FE8" stroke-width="12" stroke-dasharray="8 6.8"/><circle cx="40" cy="40" r="13" fill="#1E78F0"/><circle cx="40" cy="40" r="6" fill="#DCEBFF"/><circle cx="64" cy="64" r="9" fill="#FFC928"/></svg></div>
@@ -263,7 +287,7 @@ function initCar(){clearInterval(carT);const c=$('#car');if(!c)return;const d=[.
 c.addEventListener('scroll',()=>{const i=idx();d.forEach((x,j)=>x.classList.toggle('on',j==i))},{passive:true});
 c.addEventListener('touchstart',()=>{pause=true},{passive:true});c.addEventListener('touchend',()=>setTimeout(()=>{pause=false},4000),{passive:true});
 carT=setInterval(()=>{if(pause||!document.contains(c))return;c.scrollTo({left:((idx()+1)%n)*w(),behavior:'smooth'})},4500)}
-function render(){const V={home,catat,laporan:lap,setelan:set,notif:notifView};document.body.classList.toggle('np',view=='notif');$('#v').innerHTML=V[view]();nav();hd();initCar()}
+function render(){if(view!='laporan'){sel=null;menuId=null}document.body.classList.toggle('sel',!!sel);const V={home,catat,laporan:lap,setelan:set,notif:notifView};document.body.classList.toggle('np',view=='notif');$('#v').innerHTML=V[view]();nav();hd();initCar()}
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
 const dg=$('#dg');
 function dlg(h,c){dg.className=c||'';dg.innerHTML=h;if(!dg.open)dg.showModal()}
@@ -349,6 +373,13 @@ function doImport(txt){let arr=[],ko=null;try{const j=JSON.parse(txt);arr=Array.
 const ex=new Set(S.tx.map(x=>[x.d,x.n,x.a,x.t].join('|')));let n=0;arr.forEach(o=>{const x=o&&normTx(o);if(x&&!ex.has([x.d,x.n,x.a,x.t].join('|'))){S.tx.push(x);n++}});if(ko&&typeof ko=='object')Object.assign(S.ko,ko);
 if(!n&&!ko){toast(t('bad'));return}save();dg.close();toast(n+' '+t('im'));render()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+if(a=='dots'){menuId=menuId===Number(v)?null:Number(v);render();return}
+if(a=='selon'){sel=new Set([Number(v)]);menuId=null;render();return}
+if(a=='pick'){const i=Number(v);sel.has(i)?sel.delete(i):sel.add(i);const y=scrollY;render();scrollTo(0,y);return}
+if(a=='selx'){sel=null;render();return}
+if(a=='gab'){askMerge();return}
+if(a=='gok'){doMerge();return}
+if(menuId!==null){menuId=null;if(a=='rc'){render();return}}
 if(a=='nav'){view=v;scrollTo(0,0);render()}
 else if(a=='qc'){f.t=v;view='catat';scrollTo(0,0);render()}
 else if(a=='mon'){const[y,m]=cur.split('-').map(Number),d=new Date(y,m-1+Number(v),1);cur=d.getFullYear()+'-'+pad(d.getMonth()+1);render()}
