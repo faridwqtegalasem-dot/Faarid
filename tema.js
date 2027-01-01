@@ -56,7 +56,7 @@ const key=()=>pratinjau||cari(hariIni(),geser());
 
 function css(k,e){
   const hd=`.hd{background:${e.top} url(${e.h}) 72% 0/cover no-repeat;text-shadow:0 1px 6px rgba(0,0,0,.45)}.hd:before,.hd:after{display:none}`;
-  const umum='main:has(>.ph:first-child){margin-top:0;padding-top:10px}';
+  const umum='main:has(>.ph:first-child){margin-top:calc(-40px - env(safe-area-inset-top,0px) * .19);padding-top:12px;background:var(--bg)}';
   if(k==='biasa')return umum+hd.replace('rgba(0,0,0,.45)','rgba(0,40,110,.4)');
   const v=`--pri:${e.pri};--bg:${e.bg};--soft:${e.soft};--line:${e.line}`,gl=`linear-gradient(135deg,${e.g1},${e.g2})`;
   let s=umum+`
