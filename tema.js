@@ -84,7 +84,7 @@ function apply(){
   let st=document.getElementById('tm');
   if(!st){st=document.createElement('style');st.id='tm';document.head.appendChild(st)}
   if(k!==kini){kini=k;st.textContent=css(k,e);document.documentElement.dataset.tema=k;
-    const m=document.querySelector('meta[name=theme-color]');if(m)m.content=e.top}
+    const m=document.querySelector('meta[name=theme-color]');if(m)m.content=e.top;setTimeout(kunci,0)}
   if(k==='ultah'){const g=document.getElementById('gr');if(g)g.textContent='Selamat Ulang Tahun,'}
 }
 function car(){
@@ -106,4 +106,74 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const cek=()=>{if(kini&&key()!==kini&&window.render)render()};
 setInterval(cek,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cek()});
 window.TM={apply,car,setelan,cari};
+
+/* halaman awal bertema */
+const KUNCI={"tahunbaru":[387,"#100B65","#190F5F"],"isra":[387,"#03335F","#032754"],"nu":[387,"#02603C","#014B32"],"imlek":[387,"#C40202","#9C0401"],"ramadan":[387,"#116F57","#015646"],"nyepi":[387,"#022047","#021431"],"fitri":[387,"#1C834C","#0F5C35"],"paskah":[387,"#B6CCDC","#B6B1B7"],"buruh":[387,"#931806","#520B03"],"kenaikan":[376,"#4AA8D4","#4B9BCF"],"ultah":[387,"#9852CE","#7137BE"],"arafah":[387,"#F0A14C","#804D21"],"adha":[387,"#B16B34","#A75E31"],"tasyrik":[387,"#BECCB3","#AD8852"],"pancasila":[384,"#9F0203","#A50304"],"hijriah":[387,"#05294E","#021E3C"],"maulid":[387,"#206E44","#215839"],"merdeka":[387,"#9A0304","#740404"],"santri":[387,"#044F32","#0E3F25"],"pahlawan":[387,"#5B0810","#45060D"],"batik":[387,"#38211F","#381D11"],"guru":[384,"#FDDEB3","#FAC08B"],"natal":[387,"#052347","#2B344D"]};
+const UCAP={tahunbaru:['Selamat Tahun Baru {y}','Awal baru, rezeki baru!'],isra:["Isra Mikraj",'Nabi Muhammad SAW'],nu:['Harlah NU','Merawat tradisi, merawat negeri'],imlek:['Gong Xi Fa Cai','Selamat Tahun Baru Imlek'],ramadan:['Marhaban ya Ramadan','Selamat menunaikan ibadah puasa'],nyepi:['Hari Suci Nyepi','Selamat Tahun Baru Saka'],fitri:['Selamat Idul Fitri','Mohon maaf lahir dan batin'],paskah:['Selamat Paskah','Sukacita untuk kita semua'],buruh:['Selamat Hari Buruh','Hargai setiap tetes keringat'],kenaikan:['Kenaikan Yesus Kristus','Selamat memperingati'],ultah:['Selamat Ulang Tahun','Panjang umur, Faarid!'],arafah:['Hari Arafah','Hari terbaik untuk berdoa'],adha:['Selamat Idul Adha','Ikhlas berbagi, berkah kembali'],tasyrik:['Hari Tasyrik','Makan, minum, dan berzikir'],pancasila:['Hari Lahir Pancasila','Bhinneka Tunggal Ika'],hijriah:['Tahun Baru Hijriah','Hijrah jadi lebih baik'],maulid:['Maulid Nabi','Muhammad SAW'],merdeka:['Dirgahayu Indonesia','Merdeka!'],santri:['Selamat Hari Santri','Berilmu dan berakhlak'],pahlawan:['Hari Pahlawan','Jasamu abadi'],batik:['Hari Batik Nasional','Warisan budaya Indonesia'],guru:['Selamat Hari Guru','Terima kasih, Guru'],natal:['Selamat Natal','Damai dan sukacita']};
+const GERAK={tahunbaru:'api',merdeka:'api',ultah:'konfeti',natal:'salju',imlek:'kelopak',nyepi:'kelopak',paskah:'kelopak'};
+const acak=(i,m)=>((Math.sin(i*91.7)*43758.5)%1+1)%1*m;
+function gerak(jenis){
+  let s='';
+  if(jenis==='api'){[[14,12,0],[86,17,.9],[22,30,1.7],[80,6,2.4]].forEach(([x,y,t],n)=>{s+=`<span class="api" style="left:${x}%;top:${y}%;--t:${t}s;--c:${['#FFD76A','#FF8FD0','#8FD6FF','#FFD76A'][n]}">${Array.from({length:14},(_,i)=>`<i style="--r:${i*360/14}deg"></i>`).join('')}</span>`});return s}
+  const n=jenis==='kilau'?22:18;
+  for(let i=1;i<=n;i++){const warna=jenis==='konfeti'?['#FFD23F','#FF6FAE','#6FE0FF','#9CF27A'][i%4]:'';
+    s+=`<i class="${jenis}" style="left:${acak(i,96).toFixed(1)}%;top:${(jenis==='kilau'?acak(i+40,58):-4).toFixed(1)}%;animation-delay:-${acak(i+7,8).toFixed(2)}s;animation-duration:${(jenis==='kilau'?2+acak(i+3,2.5):6+acak(i+3,5)).toFixed(2)}s${warna?';background:'+warna:''}"></i>`}
+  return s;
+}
+const CSSKUNCI=`#lk .tlatar,#lk .tgambar,#lk .tgerak{position:absolute;left:0;width:100%;pointer-events:none;z-index:0}
+#lk .tlatar{top:0;height:100%}
+#lk .tgambar{background-size:100% auto;background-repeat:no-repeat;z-index:1;-webkit-mask-image:linear-gradient(transparent,#000 40%,#000 96%,transparent);mask-image:linear-gradient(transparent,#000 40%,#000 96%,transparent)}
+#lk .tgerak{top:0;height:100%;overflow:hidden;z-index:1}
+#lk .tucap{text-align:center;margin-top:2px;padding:0 16px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55);pointer-events:none}
+#lk .tucap b{display:block;font-family:Pacifico,cursive;font-weight:400;font-size:clamp(20px,6.6vw,28px);line-height:1.5;color:#FFE08A}
+#lk .tucap small{display:block;font-size:12.5px;font-weight:600}
+#lk.tema .top{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+#lk.tema .top svg,#lk.tema .hs{color:#fff}
+#lk.tema .art{mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;max-height:43vh;margin-top:6px}
+#lk.tema .msg{color:#c0392b}
+#lk.tema.terang .top,#lk.tema.terang .tucap{color:#16305C;text-shadow:0 1px 6px #fff,0 0 3px #fff}
+#lk.tema.terang .top svg,#lk.tema.terang .hs{color:#16305C}
+#lk.tema.terang .tucap b{color:#8A3D00}
+#lk .tgerak i{position:absolute;display:block}
+#lk .tgerak .kilau{width:5px;height:5px;border-radius:50%;background:#FFE9A8;box-shadow:0 0 8px 2px rgba(255,214,102,.8);animation:tkilau ease-in-out infinite}
+#lk .tgerak .salju{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;animation:tjatuh linear infinite}
+#lk .tgerak .konfeti{width:7px;height:12px;border-radius:2px;animation:tjatuh linear infinite}
+#lk .tgerak .kelopak{width:11px;height:8px;border-radius:80% 0 80% 0;background:#FFD3DF;animation:tjatuh linear infinite}
+#lk .api{position:absolute;width:0;height:0}
+#lk .api i{width:4px;height:11px;margin:-5px -2px;border-radius:3px;background:var(--c);box-shadow:0 0 8px var(--c);animation:tapi 2.8s var(--t) ease-out infinite both}
+@keyframes tapi{0%{transform:rotate(var(--r)) translateY(0) scaleY(.3);opacity:0}8%{opacity:1}55%{opacity:.9}80%,100%{transform:rotate(var(--r)) translateY(-62px) scaleY(1);opacity:0}}
+@keyframes tjatuh{from{transform:translate(0,0) rotate(0)}to{transform:translate(28px,105vh) rotate(420deg)}}
+@keyframes tkilau{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){#lk .tgerak{display:none}}`;
+let kunciKini='';
+function letak(){
+  const lk=document.getElementById('lk'),g=lk&&lk.querySelector('.tgambar'),bn=lk&&lk.querySelector('.bn');
+  if(!g||!bn||!bn.offsetHeight)return;
+  const dasar=bn.offsetTop+4;
+  g.style.height=g.offsetWidth*(+g.dataset.wl)/1008+'px';
+  g.style.top=dasar-g.offsetHeight+'px';
+  const l=lk.querySelector('.tlatar'),[c1,c2]=l.dataset.c.split(' '),a=Math.max(0,dasar-g.offsetHeight*.6);
+  l.style.background=`linear-gradient(${l.dataset.t},${c1} ${a}px,${c2} ${dasar-20}px,${c2} ${dasar+50}px,#fcfdff ${dasar+200}px)`;
+}
+function kunci(){
+  const lk=document.getElementById('lk');if(!lk)return;
+  const k=key(),e=D[k],art=lk.querySelector('.art');
+  if(k===kunciKini){letak();return}
+  kunciKini=k;
+  lk.querySelectorAll('.tlatar,.tgambar,.tgerak,.tucap').forEach(x=>x.remove());
+  lk.classList.toggle('tema',k!=='biasa');lk.classList.toggle('terang',!!e.lt);
+  const bn=lk.querySelector('.bn');
+  if(k==='biasa'){art.src='cover-art.webp';bn.style.background='';return}
+  if(!document.getElementById('tmk')){const s=document.createElement('style');s.id='tmk';s.textContent=CSSKUNCI;document.head.appendChild(s)}
+  const [wl,c1,c2]=KUNCI[k],[j,sub]=UCAP[k];
+  art.src='cover-cut.webp';bn.style.background=e.g1;
+  lk.insertAdjacentHTML('afterbegin',`<div class="tlatar" data-t="${e.top}" data-c="${c1} ${c2}" style="background:${e.top}"></div><div class="tgambar" data-wl="${wl}" style="background-image:url(${e.h})"></div><div class="tgerak" aria-hidden="true">${gerak(GERAK[k]||'kilau')}</div>`);
+  lk.querySelector('.top').insertAdjacentHTML('afterend',`<div class="tucap"><b>${j.replace('{y}',tahun())}</b><small>${sub}</small></div>`);
+  letak();setTimeout(letak,60);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=e.top;
+}
+addEventListener('resize',letak);addEventListener('load',letak);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(kunci,50)});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#lox'))setTimeout(kunci,30)});
+kunci();
 })();
